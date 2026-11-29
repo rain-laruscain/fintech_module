@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
 import 'transactions.dart';
 
-void main() {
+Summary? sum_today;
+void main() {  
+  String date_today = Summary.getDateToday();
+  // checks if incomplete summary for today currently exists
+  sum_today = (Summary.summaryExists(date_today)) ? Summary.searchSummary(date_today): Summary.createToday();
+
   runApp(
     MaterialApp(
     routes: {
@@ -21,7 +26,8 @@ void addEntry() {
     error = 'This is not a price tag.';
     return;
   }
-  Transaction.create(price);
+  Transaction _t = Transaction.create(price);
+  sum_today!.addTransaction(_t);
 }
 
 void editEntry() {
@@ -34,7 +40,10 @@ void editEntry() {
     error = 'This is not a price tag.';
     return;
   }
-  Transaction.edit(id, price);
+  Transaction.editTrans(id, price);
+  // update transaction object in current summary object
+  sum_today!.recalculate();
+  // end update
   if (!Transaction.trans_complete) {
     error = 'ID not found.';
     }
@@ -45,7 +54,8 @@ void editEntry() {
 
 void deleteEntry() {
   id=_getText1.text;
-  Transaction.delete(id);
+  Transaction.deleteTrans(id);
+  sum_today!.deleteTransaction(id);
     if (!Transaction.trans_complete) {
     error = 'ID not found.';
     }
@@ -64,9 +74,9 @@ class HomePage extends StatefulWidget {
 
 // all static goes here
 
-double? windowWidth = 1000;
+double? windowWidth = 1280;
 double? windowHeight = 800;
-bool display_transactions = false;
+bool display_transactions = true;
 bool numCheck = false;
 String error = '';
 String id = '';

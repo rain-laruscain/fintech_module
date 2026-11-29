@@ -24,32 +24,36 @@ class Transaction {
     global_transactions?.add(this);
   }
 
-  Transaction.edit(String id, double price) {
-    trans_complete = false;
-  for (Transaction? t in global_transactions) {
-    if (t!.trans_id == id) {
-    t.trans_price = price;
-    trans_complete = true;
-  }
-  }
+  static void editTrans(String id, double price) {
+    for (Transaction? t in global_transactions) {
+      if (t!.trans_id == id) {
+        t.trans_price = price;
+      }
+    }
   }
 
-  Transaction.delete(String id) {
-    trans_complete = false;
+  static void deleteTrans(String id) {
     for (Transaction? t in global_transactions) {
-    if (t!.trans_id == id) {
-    global_transactions.remove(t);
-    trans_complete = true;
+      if (t!.trans_id == id) {
+        global_transactions.remove(t);
+      }
+    }
   }
-  
-  }
+
+  static Transaction? searchTrans(String id){
+    for (Transaction? t in global_transactions) {
+      if (t!.trans_id == id) {
+        return t;
+      }
+    }
+    return null;
   }
 }
 
 class Summary {
   static final DateFormat dateFormat = DateFormat('MM/dd/yyyy');
   static List<Summary?> global_summaries = [];
-  List<Transaction>? sum_transactions = [];
+  List<Transaction?> sum_transactions = [];
   String sum_date = '';
   double sum_gross_profit = 0.0;
   double sum_expenses = 0.0;
@@ -67,15 +71,55 @@ class Summary {
     global_summaries.add(this);
   }
 
-  Summary(){
-    sum_date = DateTime.now().toString();
+  Summary.createToday(){
+    sum_date = dateFormat.format(DateTime.now());
+    global_summaries.add(this);
+  }
+  
+  static String getDateToday(){return dateFormat.format(DateTime.now());}
+
+  static bool summaryExists(String date){
+    Summary? _s = searchSummary(date);
+    if (_s == null){
+      return false;
+    }
+    return true;
+  }
+
+  static Summary? searchSummary(String date){
+    for (Summary? s in global_summaries) {
+      if (s!.sum_date == date) {
+        return s;
+      }
+    }
+    return null;
+  }
+
+  void recalculate() {
+    sum_gross_profit = 0.0;
+    for (Transaction? t in sum_transactions) {
+      if (t != null) {
+        sum_gross_profit += t.trans_price;
+      }
+    }
+    sum_net_profit = sum_gross_profit - sum_expenses;
   }
 
   void addTransaction(Transaction transaction) {
-    if (transaction != null) {
-      sum_transactions?.add(transaction);
+    if (transaction != null && transaction.trans_datetime.startsWith(sum_date)) {
+      sum_transactions.add(transaction);
       sum_gross_profit += transaction.trans_price;
       sum_net_profit = sum_gross_profit - sum_expenses;
+      recalculate();
+    }
+  }
+
+  void deleteTransaction(String id) {
+    for (Transaction? t in sum_transactions) {
+      if (t!.trans_id == id) {
+        sum_transactions.remove(t);
+        recalculate();
+      }
     }
   }
 
