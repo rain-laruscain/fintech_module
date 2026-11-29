@@ -25,19 +25,13 @@ class Transaction {
   }
 
   static void editTrans(String id, double price) {
-    for (Transaction? t in global_transactions) {
-      if (t!.trans_id == id) {
-        t.trans_price = price;
-      }
-    }
+    Transaction? _t = searchTrans(id);
+    _t!.trans_price = price;
   }
 
   static void deleteTrans(String id) {
-    for (Transaction? t in global_transactions) {
-      if (t!.trans_id == id) {
-        global_transactions.remove(t);
-      }
-    }
+    Transaction? _t = searchTrans(id);
+    global_transactions.remove(_t);
   }
 
   static Transaction? searchTrans(String id){
