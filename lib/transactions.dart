@@ -24,9 +24,9 @@ class Transaction {
     global_transactions?.add(this);
   }
 
-  Transaction.edit(String id, double price) {
+  static void edit(String id, double price) {
     trans_complete = false;
-  for (Transaction? t in global_transactions) {
+  for (final t in global_transactions) {
     if (t!.trans_id == id) {
     t.trans_price = price;
     trans_complete = true;
@@ -34,16 +34,11 @@ class Transaction {
   }
   }
 
-  Transaction.delete(String id) {
-    trans_complete = false;
-    for (Transaction? t in global_transactions) {
-    if (t!.trans_id == id) {
-    global_transactions.remove(t);
-    trans_complete = true;
-  }
-  
-  }
-  }
+  static void delete(String id) {
+  final prev = global_transactions.length;
+  global_transactions.removeWhere((t) => t?.trans_id == id);
+  trans_complete = global_transactions.length < prev;
+}
 }
 
 class Summary {
