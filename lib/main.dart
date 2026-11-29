@@ -71,9 +71,6 @@ class HomePage extends StatefulWidget {
   State<HomePage> createState() => _HomePageState();
 }
 
-
-// all static goes here
-
 double? windowWidth = 1280;
 double? windowHeight = 800;
 bool display_transactions = true;
@@ -186,6 +183,13 @@ class _HomePageState extends State<HomePage> {
                       maxLength: 8
                     )),
 
+                    ElevatedButton(
+                      onPressed:(){
+                        addEntry();
+                        errorSet();
+                      }, child: const Text('Add Entry')
+                    ),
+
                     Text('Insert ID:',style: TextStyle(color: Colors.black),),
                     SizedBox(
                       width: 90,
@@ -197,28 +201,24 @@ class _HomePageState extends State<HomePage> {
                       ),
                       maxLength: 4
                     )),
-                    
-                    ElevatedButton(
-                      onPressed:(){
-                        addEntry();
-                        errorSet();
-                      }, child: const Text('Add Entry - Place Any Price You Wish!')
-                    ),
 
-                    ElevatedButton(
-                      onPressed:(){
-                        editEntry();
-                        errorSet();
-                      }, child: const Text('Edit Entry - Insert the Correct ID You Wish to Edit,'
-                      +' And Charge a New Price After!')
-                    ),
+                    Row(
+                      mainAxisAlignment: .spaceEvenly,
+                      children: [
+                      ElevatedButton(
+                        onPressed:(){
+                          editEntry();
+                          errorSet();
+                        }, child: const Text('Edit Entry')
+                      ),
+                      ElevatedButton(
+                        onPressed:(){
+                          deleteEntry();
+                          errorSet();
+                        }, child: const Text('Delete Entry')
+                      ),
 
-                    ElevatedButton(
-                      onPressed:(){
-                        deleteEntry();
-                        errorSet();
-                      }, child: const Text('Delete Entry - Insert the Correct ID You Wish to Delete!')
-                    ),
+                    ],),
 
                     Text('$error',style: TextStyle(color: Colors.red),),
 

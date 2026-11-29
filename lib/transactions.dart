@@ -35,9 +35,9 @@ class Transaction {
   }
 
   static Transaction? searchTrans(String id){
-    for (Transaction? t in global_transactions) {
-      if (t!.trans_id == id) {
-        return t;
+    for (Transaction? _t in global_transactions) {
+      if (_t!.trans_id == id) {
+        return _t;
       }
     }
     return null;
