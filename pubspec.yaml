@@ -37,6 +37,7 @@ dependencies:
   flutter_pro_table: ^0.2.1
   intl: ^0.20.3
   syncfusion_flutter_charts: ^35.2.13
+  cloud_firestore: ^7.2.0
   
 
 dev_dependencies:

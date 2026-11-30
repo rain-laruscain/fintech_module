@@ -1,16 +1,17 @@
 import 'package:flutter/material.dart';
+import 'firestore_service.dart';
 import 'package:flutter_pro_table/flutter_pro_table.dart';
 import 'package:intl/intl.dart';
 
 class Transaction {
   static final DateFormat dateTimeFormat = DateFormat('MM/dd/yyyy - HH:mm:ss');
   static List<Transaction?> global_transactions = [];
-  static int global_trans_id = 0;
+  static int global_trans_id = 0; 
   String trans_id = "";
   String trans_datetime = "";
   double trans_price = 0.0;
   static bool trans_complete = false;
-
+  
   Transaction({
     this.trans_id = '',
     this.trans_datetime = '',
@@ -21,7 +22,16 @@ class Transaction {
     trans_id = (global_trans_id++).toString();
     trans_datetime = dateTimeFormat.format(DateTime.now());
     trans_price = price;
-    global_transactions?.add(this);
+    global_transactions.add(this);
+    FirestoreService.saveTransaction(this.toMap(), trans_id);
+  }
+
+  Map<String, dynamic> toMap() {
+    return {
+      'trans_id': trans_id,
+      'trans_datetime': trans_datetime,
+      'trans_price': trans_price,
+    };
   }
 
   static void editTrans(String id, double price) {
@@ -42,13 +52,17 @@ class Transaction {
     }
     return null;
   }
+
+  
 }
 
 class Summary {
   static final DateFormat dateFormat = DateFormat('MM/dd/yyyy');
+  static final DateFormat docIDFormat = DateFormat('MM-dd-yyyy');
   static List<Summary?> global_summaries = [];
   List<Transaction?> sum_transactions = [];
   String sum_date = '';
+  String documentID = '';
   double sum_gross_profit = 0.0;
   double sum_expenses = 0.0;
   double sum_net_profit = 0.0;
@@ -62,6 +76,7 @@ class Summary {
         addTransaction(t);
       }
     }
+
     global_summaries.add(this);
   }
 
