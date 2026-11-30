@@ -18,37 +18,34 @@ void main() {
 }
 
 void addEntry() {
-  error = '';
-  try {
-    price = double.parse(_getText3.text.toString());
-  }
-  catch(e) {
-    error = 'This is not a price tag.';
-    return;
-  }
+  priceCheck();
+  if (num_validated) {
   Transaction _t = Transaction.create(price);
   sum_today!.addTransaction(_t);
+  }
 }
 
 void editEntry() {
-  error = '';
-  try {
-    price = double.parse(_getText3.text.toString());
-    id=_getText1.text;
-  }
-  catch(e) {
-    error = 'This is not a price tag.';
-    return;
-  }
+  id=_getText1.text;
+  priceCheck();
+  if (num_validated) {
   Transaction.editTrans(id, price);
   // update transaction object in current summary object
   sum_today!.recalculate();
+  }
   // end update
   if (!Transaction.trans_complete) {
     error = 'ID not found.';
     }
   else {
     error = 'Updated!';
+  }
+}
+
+void editExpenses() {
+  priceCheck();
+if (num_validated) {
+   //Summary.setExpense(price);
   }
 }
 
@@ -64,6 +61,19 @@ void deleteEntry() {
   }
 }
 
+void priceCheck() {
+  num_validated = false;
+  try { 
+    price = double.parse(_getText3.text.toString());
+  }
+  catch(e) {
+    error = 'This is not a price tag.';
+    return;
+  }
+    num_validated = true;
+    error = '';
+}
+
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
@@ -71,15 +81,14 @@ class HomePage extends StatefulWidget {
   State<HomePage> createState() => _HomePageState();
 }
 
-double? windowWidth = 1280;
-double? windowHeight = 800;
+double? windowWidth = 900;
+double? windowHeight = 600;
 bool display_transactions = true;
-bool numCheck = false;
+bool num_validated = false;
 String error = '';
 String id = '';
 double price = 0;
 final _getText1 = TextEditingController();
-  //final _getText2 = TextEditingController();
 final _getText3 = TextEditingController();
 
 class _HomePageState extends State<HomePage> {
@@ -93,7 +102,10 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Home Screen'),),
+      appBar: AppBar(
+        title: const Text('Home Screen', style: TextStyle(fontSize: 10)),
+        toolbarHeight: 15,
+        ),
       body: DecoratedBox(
         decoration:BoxDecoration(
           image: DecorationImage(
@@ -109,7 +121,7 @@ class _HomePageState extends State<HomePage> {
               border: Border.all(width: 2, color: Colors.black)
               ),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                mainAxisAlignment: MainAxisAlignment.center,
               children: [  
 
                 //left part
@@ -127,29 +139,32 @@ class _HomePageState extends State<HomePage> {
                       ),
                       // table and graph options
                       Container(
-                        margin: EdgeInsetsGeometry.all(10),
+                        margin: EdgeInsetsGeometry.all(3),
                         child: Row(
                         mainAxisAlignment: MainAxisAlignment.start,
                         children: [
-                          Switch(
+                          Transform.scale(
+                          scale: 0.6,
+                          child: Switch(
                             value: display_transactions,
                             onChanged: (bool value) {
                               setState(() {
                                 display_transactions = value;
                               });
                             },
+                          )
                           ),
                           Container(
                             margin: EdgeInsets.only(left: 10),
                             child: Text(display_transactions ? 'Transactions Table' : 'Summary Table',
-                              style: Theme.of(context).textTheme.headlineSmall,
+                              style: TextStyle(fontSize: 15)
                             ),
                           ),
                           
                         ])
                       ),
                       SizedBox(
-                        height: windowHeight! * 0.4,
+                        height: windowHeight! * 0.37,
                         width: windowWidth! * 0.5,
                         child: display_transactions ? transaction_table() : summary_table,
                       ),
@@ -159,7 +174,7 @@ class _HomePageState extends State<HomePage> {
 
                 //right part
                 Container(
-                  height: windowHeight! * 0.9, width: windowWidth! * 0.4,
+                  height: windowHeight! * 0.81, width: windowWidth! * 0.3,
                   decoration: BoxDecoration(
                   color: Colors.white, 
                   border: Border.all(width: 2, color: Colors.black)
@@ -183,11 +198,22 @@ class _HomePageState extends State<HomePage> {
                       maxLength: 8
                     )),
 
-                    ElevatedButton(
-                      onPressed:(){
-                        addEntry();
-                        errorSet();
-                      }, child: const Text('Add Entry')
+                    Row(
+                      mainAxisAlignment: .spaceEvenly,
+                      children: [
+                      ElevatedButton(
+                        onPressed:(){
+                          addEntry();
+                          errorSet();
+                        }, child: const Text('Add Entry')
+                      ),
+                      ElevatedButton(
+                        onPressed:(){
+                          //editExpenses();
+                          errorSet();
+                        }, child: const Text('Edit Expenses')
+                      ),
+                    ],
                     ),
 
                     Text('Insert ID:',style: TextStyle(color: Colors.black),),
@@ -218,7 +244,8 @@ class _HomePageState extends State<HomePage> {
                         }, child: const Text('Delete Entry')
                       ),
 
-                    ],),
+                    ],
+                    ),
 
                     Text('$error',style: TextStyle(color: Colors.red),),
 
