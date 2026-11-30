@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'firestore_service.dart';
 import 'firebase_options.dart';
 import 'editor.dart';
 import 'transactions.dart';
@@ -18,6 +19,7 @@ void main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
+  await FirestoreService.loadAllTransactions();
   runApp(MaterialApp(routes: {'/': (context) => const HomePage()}));
 }
 

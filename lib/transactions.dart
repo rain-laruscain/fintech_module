@@ -3,6 +3,18 @@ import 'firestore_service.dart';
 import 'package:flutter_pro_table/flutter_pro_table.dart';
 import 'package:intl/intl.dart';
 
+class ProfitPoint {
+  final DateTime date;
+  final double grossProfit;
+  final double netProfit;
+
+  ProfitPoint({
+    required this.date,
+    required this.grossProfit,
+    required this.netProfit,
+  });
+}
+
 class Transaction {
   static final DateFormat dateTimeFormat = DateFormat('MM/dd/yyyy - HH:mm:ss');
   static List<Transaction?> global_transactions = [];
@@ -14,17 +26,32 @@ class Transaction {
   
   Transaction({
     this.trans_id = '',
-    this.trans_datetime = '',
+    this.trans_datetime  = '',
     this.trans_price = 0.0,
   });
 
-  Transaction.create(double price) {
+  Transaction.createNow(double price){
     trans_id = (global_trans_id++).toString();
     trans_datetime = dateTimeFormat.format(DateTime.now());
     trans_price = price;
     global_transactions.add(this);
     FirestoreService.saveTransaction(this.toMap(), trans_id);
   }
+
+  Transaction.createPast(String date, String id, double price){
+    trans_id = id;
+    trans_datetime = date;
+    trans_price = price;
+    global_transactions.add(this);
+  }
+
+  Transaction.createEntryFromMap(Map<String, dynamic> data) {
+    trans_id = data['trans_id']?.toString() ?? '';
+    trans_datetime = data['trans_datetime']?.toString() ?? '';
+    trans_price = (data['trans_price'] as num?)?.toDouble() ?? 0.0;
+    global_transactions.add(this);
+  }
+
 
   Map<String, dynamic> toMap() {
     return {
@@ -44,7 +71,7 @@ class Transaction {
     global_transactions.remove(_t);
   }
 
-  static Transaction? searchTrans(String id) {
+  static Transaction? searchTrans(String id){
     for (Transaction? _t in global_transactions) {
       if (_t!.trans_id == id) {
         return _t;
@@ -80,24 +107,37 @@ class Summary {
     global_summaries.add(this);
   }
 
-  Summary.createToday() {
-    sum_date = dateFormat.format(DateTime.now());
+  Summary.createToday(){
+    DateTime now = DateTime.now();
+    sum_date = dateFormat.format(now);
+    documentID = docIDFormat.format(now);
     global_summaries.add(this);
   }
-
-  static String getDateToday() {
-    return dateFormat.format(DateTime.now());
+  
+  Map<String, dynamic> toMap() {
+    return {
+      'sum_date': sum_date,
+      'sum_gross_profit': sum_gross_profit,
+      'sum_expenses': sum_expenses,
+      'sum_net_profit': sum_net_profit,
+      'sum_transactions': sum_transactions
+          .where((t) => t != null)
+          .map((t) => t!.toMap())
+          .toList(),
+    };
   }
 
-  static bool summaryExists(String date) {
+  static String getDateToday(){return dateFormat.format(DateTime.now());}
+
+  static bool summaryExists(String date){
     Summary? _s = searchSummary(date);
-    if (_s == null) {
+    if (_s == null){
       return false;
     }
     return true;
   }
 
-  static Summary? searchSummary(String date) {
+  static Summary? searchSummary(String date){
     for (Summary? s in global_summaries) {
       if (s!.sum_date == date) {
         return s;
@@ -117,8 +157,7 @@ class Summary {
   }
 
   void addTransaction(Transaction transaction) {
-    if (transaction != null &&
-        transaction.trans_datetime.startsWith(sum_date)) {
+    if (transaction != null && transaction.trans_datetime.startsWith(sum_date)) {
       sum_transactions.add(transaction);
       sum_gross_profit += transaction.trans_price;
       sum_net_profit = sum_gross_profit - sum_expenses;
@@ -174,35 +213,30 @@ ProTable<Summary?> summary_table(){
 
 ProTable<Transaction?> transaction_table() {
   return ProTable<Transaction?>(
-    enableSearch: false,
-    rowKey: (t) => t!.trans_id,
-    columns: [
-      ProColumn(
-        id: 'date_time',
-        title: 'Date and Time',
-        value: (t) => t!.trans_datetime,
-      ),
-      ProColumn(id: 'id', title: 'ID', value: (t) => t!.trans_id),
-      ProColumn(
-        id: 'total_price',
-        title: 'Total Price',
-        value: (t) => t!.trans_price,
-        cellBuilder: (_, t, _) =>
-            Text('\$${t!.trans_price.toStringAsFixed(2)}'),
-      ),
-    ],
-    rows: Transaction.global_transactions,
+  enableSearch: false,
+  rowKey: (t) => t!.trans_id,
+  columns: [
+    ProColumn(
+      id: 'date_time',
+      title: 'Date and Time',
+      value: (t) => t!.trans_datetime,
+    ),
+    ProColumn(
+      id: 'id',
+      title: 'ID',
+      value: (t) => t!.trans_id,
+    ),
+    ProColumn(
+      id: 'total_price',
+      title: 'Total Price',
+      value: (t) => t!.trans_price,
+      cellBuilder: (_, t, _) => Text('\$${t!.trans_price.toStringAsFixed(2)}'),
+    ),
+  ],
+  rows: Transaction.global_transactions
   );
 }
 
-class ProfitPoint {
-  const ProfitPoint({
-    required this.date,
-    required this.grossProfit,
-    required this.netProfit,
-  });
 
-  final DateTime date;
-  final double grossProfit;
-  final double netProfit;
-}
+
+

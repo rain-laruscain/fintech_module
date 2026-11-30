@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import 'transactions.dart';
 
 class TransactionEditor extends StatefulWidget {
@@ -34,7 +33,7 @@ class _TransactionEditorState extends State<TransactionEditor> {
   void _addEntry() {
     _priceCheck();
     if (_numValidated) {
-      final transaction = Transaction.create(_price);
+      final transaction = Transaction.createNow(_price);
       widget.summary.addTransaction(transaction);
       widget.onDataChanged();
     }
