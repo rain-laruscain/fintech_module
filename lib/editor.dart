@@ -47,11 +47,15 @@ class _TransactionEditorState extends State<TransactionEditor> {
       Transaction.editTrans(_id, _price);
       widget.summary.recalculate();
       widget.onDataChanged();
+
+      if (!Transaction.trans_complete) {
+        _error = 'ID Not Found!';
+      } else {
+        _error = 'Updated!';
+      }
     }
-    if (!Transaction.trans_complete) {
-      _error = 'ID Not Found!';
-    } else {
-      _error = 'Updated!';
+    else {
+      return;
     }
   }
 
