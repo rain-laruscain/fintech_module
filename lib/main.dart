@@ -1,4 +1,3 @@
-import 'package:fintech_module/graph.dart';
 import 'package:flutter/material.dart';
 import 'transactions.dart';
 import 'graph.dart';
@@ -94,6 +93,16 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
+
+    final chartData = Summary.global_summaries
+    .whereType<Summary>()
+    .map((summary) => ProfitPoint(
+          date: Summary.dateFormat.parseStrict(summary.sum_date),
+          grossProfit: summary.sum_gross_profit,
+          netProfit: summary.sum_net_profit,
+        ))
+    .toList()
+  ..sort((a, b) => a.date.compareTo(b.date));
     return Scaffold(
       appBar: AppBar(title: const Text('Home Screen'),),
       body: DecoratedBox(
@@ -124,9 +133,9 @@ class _HomePageState extends State<HomePage> {
                     children: [
                       // graph
                       SizedBox(
-                        width: windowWidth! * 0.2,
+                        width: windowWidth! * 0.5,
                         height: windowHeight! * 0.3,
-                        child: buildchart(chartdata: []
+                        child: buildchart(chartdata: chartData
                           // TBD
                         )),
                       // table and graph options
@@ -263,16 +272,4 @@ class SecondPage extends StatelessWidget {
       ),
     );
   }
-}
-
-class ProfitPoint {
-  const ProfitPoint({
-    required this.date,
-    required this.grossProfit,
-    required this.netProfit,
-  });
-
-  final DateTime date;
-  final double grossProfit;
-  final double netProfit;
 }

@@ -177,7 +177,14 @@ ProTable<Transaction?> transaction_table() {
   );
 }
 
+class ProfitPoint {
+  const ProfitPoint({
+    required this.date,
+    required this.grossProfit,
+    required this.netProfit,
+  });
 
-
-
-
+  final DateTime date;
+  final double grossProfit;
+  final double netProfit;
+}

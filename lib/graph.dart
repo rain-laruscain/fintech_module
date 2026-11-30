@@ -1,31 +1,30 @@
-import 'package:fintech_module/main.dart';
+
+import 'package:fintech_module/transactions.dart';
 import 'package:flutter/material.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
-import 'package:syncfusion_flutter_charts/sparkcharts.dart';
 
 Widget buildchart({required List<ProfitPoint> chartdata}) {
-  //TBD
-  return Expanded(child:
-  SfCartesianChart(
+  return SfCartesianChart(
     primaryXAxis: DateTimeAxis(),
     primaryYAxis: NumericAxis(),
+    legend: Legend(isVisible: true),
     series: <LineSeries<ProfitPoint, DateTime>>[
-      // Gross Profit
       LineSeries<ProfitPoint, DateTime>(
+        name: 'Gross Profit',
         dataSource: chartdata,
-        xValueMapper: (ProfitPoint datum, _) => datum.date, 
+        xValueMapper: (ProfitPoint datum, _) => datum.date,
         yValueMapper: (ProfitPoint datum, _) => datum.grossProfit,
-        ),
-
-      // Net Profit
-        LineSeries<ProfitPoint, DateTime>(
+        markerSettings: const MarkerSettings(isVisible: true),
+      ),
+      LineSeries<ProfitPoint, DateTime>(
+        name: 'Net Profit',
         dataSource: chartdata,
-        xValueMapper: (ProfitPoint datum, _) => datum.date, 
+        xValueMapper: (ProfitPoint datum, _) => datum.date,
         yValueMapper: (ProfitPoint datum, _) => datum.netProfit,
-        )
+        markerSettings: const MarkerSettings(isVisible: true),
+      ),
     ],
-    annotations: [],
-    ));
+  );
 }
 
 /*
