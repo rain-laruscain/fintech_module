@@ -1,5 +1,7 @@
+import 'package:fintech_module/graph.dart';
 import 'package:flutter/material.dart';
 import 'transactions.dart';
+import 'graph.dart';
 
 Summary? sum_today;
 void main() {  
@@ -121,10 +123,12 @@ class _HomePageState extends State<HomePage> {
                   child: Column(
                     children: [
                       // graph
-                      Placeholder(
-                        fallbackHeight: windowHeight! * 0.3,
-                        fallbackWidth: windowWidth! * 0.2,
-                      ),
+                      SizedBox(
+                        width: windowWidth! * 0.2,
+                        height: windowHeight! * 0.3,
+                        child: buildchart(chartdata: []
+                          // TBD
+                        )),
                       // table and graph options
                       Container(
                         margin: EdgeInsetsGeometry.all(10),
@@ -243,7 +247,6 @@ class _HomePageState extends State<HomePage> {
   }
 }
 
-
 class SecondPage extends StatelessWidget {
   const SecondPage({super.key});
 
@@ -262,3 +265,14 @@ class SecondPage extends StatelessWidget {
   }
 }
 
+class ProfitPoint {
+  const ProfitPoint({
+    required this.date,
+    required this.grossProfit,
+    required this.netProfit,
+  });
+
+  final DateTime date;
+  final double grossProfit;
+  final double netProfit;
+}
