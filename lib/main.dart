@@ -5,12 +5,17 @@ import 'editor.dart';
 import 'transactions.dart';
 
 Summary? sum_today;
-void main() {
+void main() async {
   String date_today = Summary.getDateToday();
   // checks if incomplete summary for today currently exists
   sum_today = (Summary.summaryExists(date_today))
       ? Summary.searchSummary(date_today)
       : Summary.createToday();
+
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
 
   runApp(MaterialApp(routes: {'/': (context) => const HomePage()}));
 }
@@ -141,6 +146,7 @@ class RightMenu extends StatelessWidget {
   final double width;
   final VoidCallback onDataChanged;
   final Summary summary;
+  final bool showTransactionEditor;
 
   @override
   Widget build(BuildContext context) {
@@ -156,7 +162,7 @@ class RightMenu extends StatelessWidget {
         child: Column(
           children: [
             Expanded(
-              child: showTransactionEditor
+              child: (showTransactionEditor)
                   ? TransactionEditor(
                       summary: summary,
                       onDataChanged: onDataChanged,
