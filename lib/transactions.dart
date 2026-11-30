@@ -36,12 +36,20 @@ class Transaction {
 
   static void editTrans(String id, double price) {
     Transaction? _t = searchTrans(id);
-    _t!.trans_price = price;
+    if (_t != null) {
+      _t.trans_price = price;
+      trans_complete = true;
+    }
+    else { trans_complete = false; }
   }
 
   static void deleteTrans(String id) {
     Transaction? _t = searchTrans(id);
-    global_transactions.remove(_t);
+    if (_t != null) {
+      global_transactions.remove(_t);
+      trans_complete = true;
+    }
+    else { trans_complete = false; }
   }
 
   static Transaction? searchTrans(String id) {
@@ -117,8 +125,7 @@ class Summary {
   }
 
   void addTransaction(Transaction transaction) {
-    if (transaction != null &&
-        transaction.trans_datetime.startsWith(sum_date)) {
+    if (transaction.trans_datetime.startsWith(sum_date)) {
       sum_transactions.add(transaction);
       sum_gross_profit += transaction.trans_price;
       sum_net_profit = sum_gross_profit - sum_expenses;
@@ -154,17 +161,17 @@ ProTable<Summary?> summary_table(){
       ProColumn(
         id: 'sum_gross_profit',
         title: 'Gross Profit',
-        value: (s) => s!.sum_gross_profit?.toStringAsFixed(2),
+        value: (s) => s!.sum_gross_profit.toStringAsFixed(2),
       ),
       ProColumn(
         id: 'sum_expenses',
         title: 'Expenses',
-        value: (s) => s!.sum_expenses?.toStringAsFixed(2),
+        value: (s) => s!.sum_expenses.toStringAsFixed(2),
       ),
       ProColumn(
         id: 'sum_net_profit',
         title: 'Net Profit',
-        value: (s) => s!.sum_net_profit?.toStringAsFixed(2),
+        value: (s) => s!.sum_net_profit.toStringAsFixed(2),
       ),
     ],
     rows: Summary.global_summaries

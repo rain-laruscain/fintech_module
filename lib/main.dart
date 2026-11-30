@@ -29,7 +29,7 @@ class HomePage extends StatefulWidget {
 }
 
 double? windowWidth = 1200;
-double? windowHeight = 800;
+double? windowHeight = 720;
 
 class _HomePageState extends State<HomePage> {
   bool _displayTransactions = true;
