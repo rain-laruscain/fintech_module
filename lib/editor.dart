@@ -1,0 +1,201 @@
+import 'package:flutter/material.dart';
+
+import 'transactions.dart';
+
+class TransactionEditor extends StatefulWidget {
+  const TransactionEditor({
+    super.key,
+    required this.summary,
+    required this.onDataChanged,
+  });
+
+  final Summary summary;
+  final VoidCallback onDataChanged;
+
+  @override
+  State<TransactionEditor> createState() => _TransactionEditorState();
+}
+
+class _TransactionEditorState extends State<TransactionEditor> {
+  final _getText1 = TextEditingController();
+  final _getText3 = TextEditingController();
+  bool _numValidated = false;
+  String _error = '';
+  String _id = '';
+  double _price = 0;
+
+  @override
+  void dispose() {
+    _getText1.dispose();
+    _getText3.dispose();
+    super.dispose();
+  }
+
+  void _addEntry() {
+    _priceCheck();
+    if (_numValidated) {
+      final transaction = Transaction.create(_price);
+      widget.summary.addTransaction(transaction);
+      widget.onDataChanged();
+    }
+  }
+
+  void _editEntry() {
+    _id = _getText1.text;
+    _priceCheck();
+    if (_numValidated) {
+      Transaction.editTrans(_id, _price);
+      widget.summary.recalculate();
+      widget.onDataChanged();
+    }
+    if (!Transaction.trans_complete) {
+      _error = 'ID not found.';
+    } else {
+      _error = 'Updated!';
+    }
+  }
+
+  void _deleteEntry() {
+    _id = _getText1.text;
+    Transaction.deleteTrans(_id);
+    widget.summary.deleteTransaction(_id);
+    widget.onDataChanged();
+    if (!Transaction.trans_complete) {
+      _error = 'ID not found.';
+    } else {
+      _error = 'Deleted!';
+    }
+  }
+
+  void _priceCheck() {
+    _numValidated = false;
+    try {
+      _price = double.parse(_getText3.text.toString());
+    } catch (e) {
+      _error = 'This is not a price tag.';
+      return;
+    }
+    _numValidated = true;
+    _error = '';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisAlignment: .spaceEvenly,
+      crossAxisAlignment: .center,
+      children: [
+        Text('Insert Price:', style: TextStyle(color: Colors.black)),
+        SizedBox(
+          width: 120,
+          height: 60,
+          child: TextField(
+            controller: _getText3,
+            decoration: InputDecoration(border: OutlineInputBorder()),
+            maxLength: 8,
+          ),
+        ),
+        ElevatedButton(
+          onPressed: () {
+            setState(_addEntry);
+          },
+          child: const Text('Add Entry'),
+        ),
+        Text('Insert ID:', style: TextStyle(color: Colors.black)),
+        SizedBox(
+          width: 90,
+          height: 60,
+          child: TextField(
+            controller: _getText1,
+            decoration: InputDecoration(border: OutlineInputBorder()),
+            maxLength: 4,
+          ),
+        ),
+        Row(
+          mainAxisAlignment: .spaceEvenly,
+          children: [
+            ElevatedButton(
+              onPressed: () {
+                setState(_editEntry);
+              },
+              child: const Text('Edit Entry'),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                setState(_deleteEntry);
+              },
+              child: const Text('Delete Entry'),
+            ),
+          ],
+        ),
+        Text(_error, style: TextStyle(color: Colors.red)),
+      ],
+    );
+  }
+}
+
+class SummaryEditor extends StatefulWidget {
+  const SummaryEditor({
+    super.key,
+    required this.summary,
+    required this.onDataChanged,
+  });
+
+  final Summary summary;
+  final VoidCallback onDataChanged;
+
+  @override
+  State<SummaryEditor> createState() => _SummaryEditorState();
+}
+
+class _SummaryEditorState extends State<SummaryEditor> {
+  final _expenseController = TextEditingController();
+  String _error = '';
+
+  @override
+  void dispose() {
+    _expenseController.dispose();
+    super.dispose();
+  }
+
+  void _editExpenses() {
+    final expense = double.tryParse(_expenseController.text);
+    if (expense == null) {
+      setState(() {
+        _error = 'This is not a price tag.';
+      });
+      return;
+    }
+
+    widget.summary.setExpense(expense);
+    setState(() {
+      _error = 'Updated!';
+    });
+    widget.onDataChanged();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisAlignment: .spaceEvenly,
+      crossAxisAlignment: .center,
+      children: [
+        Text('Insert Expenses:', style: TextStyle(color: Colors.black)),
+        SizedBox(
+          width: 120,
+          height: 60,
+          child: TextField(
+            controller: _expenseController,
+            decoration: InputDecoration(border: OutlineInputBorder()),
+            maxLength: 8,
+          ),
+        ),
+        ElevatedButton(
+          onPressed: _editExpenses,
+          child: const Text('Edit Expenses'),
+        ),
+        Text(_error, style: TextStyle(color: Colors.red)),
+      ],
+    );
+  }
+}

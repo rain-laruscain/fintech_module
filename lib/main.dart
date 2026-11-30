@@ -1,68 +1,18 @@
 import 'package:flutter/material.dart';
+
+import 'editor.dart';
 import 'transactions.dart';
 import 'graph.dart';
 
 Summary? sum_today;
-void main() {  
+void main() {
   String date_today = Summary.getDateToday();
   // checks if incomplete summary for today currently exists
-  sum_today = (Summary.summaryExists(date_today)) ? Summary.searchSummary(date_today): Summary.createToday();
+  sum_today = (Summary.summaryExists(date_today))
+      ? Summary.searchSummary(date_today)
+      : Summary.createToday();
 
-  runApp(
-    MaterialApp(
-    routes: {
-      '/': (context) => const HomePage(),
-      '/details': (context) => const SecondPage(),
-    }
-    )
-  );
-}
-
-void addEntry() {
-  error = '';
-  try {
-    price = double.parse(_getText3.text.toString());
-  }
-  catch(e) {
-    error = 'This is not a price tag.';
-    return;
-  }
-  Transaction _t = Transaction.create(price);
-  sum_today!.addTransaction(_t);
-}
-
-void editEntry() {
-  error = '';
-  try {
-    price = double.parse(_getText3.text.toString());
-    id=_getText1.text;
-  }
-  catch(e) {
-    error = 'This is not a price tag.';
-    return;
-  }
-  Transaction.editTrans(id, price);
-  // update transaction object in current summary object
-  sum_today!.recalculate();
-  // end update
-  if (!Transaction.trans_complete) {
-    error = 'ID not found.';
-    }
-  else {
-    error = 'Updated!';
-  }
-}
-
-void deleteEntry() {
-  id=_getText1.text;
-  Transaction.deleteTrans(id);
-  sum_today!.deleteTransaction(id);
-    if (!Transaction.trans_complete) {
-    error = 'ID not found.';
-    }
-  else {
-    error = 'Deleted!';
-  }
+  runApp(MaterialApp(routes: {'/': (context) => const HomePage()}));
 }
 
 class HomePage extends StatefulWidget {
@@ -72,23 +22,17 @@ class HomePage extends StatefulWidget {
   State<HomePage> createState() => _HomePageState();
 }
 
-double? windowWidth = 1280;
+double? windowWidth = 1200;
 double? windowHeight = 800;
-bool display_transactions = true;
-bool numCheck = false;
-String error = '';
-String id = '';
-double price = 0;
-final _getText1 = TextEditingController();
-  //final _getText2 = TextEditingController();
-final _getText3 = TextEditingController();
 
 class _HomePageState extends State<HomePage> {
+  bool _displayTransactions = true;
+  int _tableRevision = 0;
 
-  void errorSet() {
-  setState(() {
-   error = error;
-  });
+  void _dataChanged() {
+    setState(() {
+      _tableRevision++;
+    });
   }
 
   @override
@@ -111,9 +55,12 @@ debugPrint('Summary count: ${Summary.global_summaries.length}');
 debugPrint('Chart dates: ${chartData.map((point) => point.date).toSet()}');
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Home Screen'),),
+      appBar: AppBar(
+        title: const Text('Home Screen', style: TextStyle(fontSize: 10)),
+        toolbarHeight: 15,
+      ),
       body: DecoratedBox(
-        decoration:BoxDecoration(
+        decoration: BoxDecoration(
           image: DecorationImage(
             image: AssetImage('web/images/fihh.jpg'),
             fit: BoxFit.fill,
@@ -121,21 +68,20 @@ debugPrint('Chart dates: ${chartData.map((point) => point.date).toSet()}');
         ),
         child: Center(
           child: Container(
-              height: windowHeight, width: windowWidth,
-              decoration: BoxDecoration(
-              color: Colors.white, 
-              border: Border.all(width: 2, color: Colors.black)
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [  
-
+            height: windowHeight,
+            width: windowWidth,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              border: Border.all(width: 2, color: Colors.black),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
                 //left part
                 Container(
-                  height: windowHeight! * 0.8, width: windowWidth! * 0.5,
-                  decoration: BoxDecoration(
-                  color: Colors.white, 
-                  ),
+                  height: windowHeight! * 0.8,
+                  width: windowWidth! * 0.5,
+                  decoration: BoxDecoration(color: Colors.white),
                   child: Column(
                     children: [
                       // graph
@@ -158,135 +104,100 @@ debugPrint('Chart dates: ${chartData.map((point) => point.date).toSet()}');
                         )),
                       // table and graph options
                       Container(
-                        margin: EdgeInsetsGeometry.all(10),
+                        margin: EdgeInsetsGeometry.all(3),
                         child: Row(
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        children: [
-                          Switch(
-                            value: display_transactions,
-                            onChanged: (bool value) {
-                              setState(() {
-                                display_transactions = value;
-                              });
-                            },
-                          ),
-                          Container(
-                            margin: EdgeInsets.only(left: 10),
-                            child: Text(display_transactions ? 'Transactions Table' : 'Summary Table',
-                              style: Theme.of(context).textTheme.headlineSmall,
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            Transform.scale(
+                              scale: 0.6,
+                              child: Switch(
+                                value: _displayTransactions,
+                                onChanged: (bool value) {
+                                  setState(() {
+                                    _displayTransactions = value;
+                                  });
+                                },
+                              ),
                             ),
-                          ),
-                          
-                        ])
+                            Container(
+                              margin: EdgeInsets.only(left: 10),
+                              child: Text(
+                                _displayTransactions
+                                    ? 'Transactions Table'
+                                    : 'Summary Table',
+                                style: TextStyle(fontSize: 15),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                       SizedBox(
                         height: windowHeight! * 0.4,
                         width: windowWidth! * 0.5,
-                        child: display_transactions ? transaction_table() : summary_table,
+                        child: _displayTransactions ? transaction_table() : summary_table()
                       ),
                     ],
                   ),
                 ),
-
+                SizedBox(width: (windowWidth! * 0.05)),
                 //right part
-                Container(
-                  height: windowHeight! * 0.9, width: windowWidth! * 0.4,
-                  decoration: BoxDecoration(
-                  color: Colors.white, 
-                  border: Border.all(width: 2, color: Colors.black)
-                  ),
-                  child: Padding(
-                    padding: EdgeInsetsGeometry.all(15),
-                    child: Column(
-                    mainAxisAlignment: .spaceEvenly,
-                    crossAxisAlignment: .center,
-                    children: [
-
-                    Text('Insert Price:', style: TextStyle(color: Colors.black),),
-                    SizedBox(
-                      width: 120,
-                      height: 60,
-                      child: TextField(
-                      controller: _getText3,
-                      decoration: InputDecoration(
-                        border: OutlineInputBorder(),
-                      ),
-                      maxLength: 8
-                    )),
-
-                    ElevatedButton(
-                      onPressed:(){
-                        addEntry();
-                        errorSet();
-                      }, child: const Text('Add Entry')
-                    ),
-
-                    Text('Insert ID:',style: TextStyle(color: Colors.black),),
-                    SizedBox(
-                      width: 90,
-                      height: 60,
-                      child: TextField(
-                      controller: _getText1,
-                      decoration: InputDecoration(
-                        border: OutlineInputBorder(),
-                      ),
-                      maxLength: 4
-                    )),
-
-                    Row(
-                      mainAxisAlignment: .spaceEvenly,
-                      children: [
-                      ElevatedButton(
-                        onPressed:(){
-                          editEntry();
-                          errorSet();
-                        }, child: const Text('Edit Entry')
-                      ),
-                      ElevatedButton(
-                        onPressed:(){
-                          deleteEntry();
-                          errorSet();
-                        }, child: const Text('Delete Entry')
-                      ),
-
-                    ],),
-
-                    Text('$error',style: TextStyle(color: Colors.red),),
-
-                    ElevatedButton(
-                      onPressed:(){
-                        Navigator.pushNamed(
-                          context, '/details'
-                        );
-                      }, child: const Text('Calculate Net Profit')
-                    ), 
-                  ],
-                  )
-                  )
-                )
-                ]  
-              ),
+                RightMenu(
+                  height: windowHeight! * 0.81,
+                  width: windowWidth! * 0.3,
+                  showTransactionEditor: _displayTransactions,
+                  onDataChanged: _dataChanged,
+                  summary: sum_today!,
+                ),
+              ],
+            ),
+          ),
         ),
-        
-       ),
       ),
     );
   }
 }
 
-class SecondPage extends StatelessWidget {
-  const SecondPage({super.key});
+class RightMenu extends StatelessWidget {
+  const RightMenu({
+    super.key,
+    required this.height,
+    required this.width,
+    required this.showTransactionEditor,
+    required this.onDataChanged,
+    required this.summary,
+  });
+
+  final double height;
+  final double width;
+  final VoidCallback onDataChanged;
+  final Summary summary;
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Results'),
+    return Container(
+      height: height,
+      width: width,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border.all(width: 2, color: Colors.black),
       ),
-      body: Center(
-        child: ElevatedButton(
-          onPressed: () {
-            Navigator.pop(context);
-          }, child: const Text('Go Back'))
+      child: Padding(
+        padding: EdgeInsetsGeometry.all(15),
+        child: Column(
+          children: [
+            Expanded(
+              child: showTransactionEditor
+                  ? TransactionEditor(
+                      summary: summary,
+                      onDataChanged: onDataChanged,
+                    )
+                  : SummaryEditor(
+                      summary: summary,
+                      onDataChanged: onDataChanged,
+                    ),
+            ),
+          ],
+        ),
       ),
     );
   }
