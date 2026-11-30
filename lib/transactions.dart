@@ -13,11 +13,11 @@ class Transaction {
 
   Transaction({
     this.trans_id = '',
-    this.trans_datetime  = '',
+    this.trans_datetime = '',
     this.trans_price = 0.0,
   });
 
-  Transaction.create(double price){
+  Transaction.create(double price) {
     trans_id = (global_trans_id++).toString();
     trans_datetime = dateTimeFormat.format(DateTime.now());
     trans_price = price;
@@ -34,7 +34,7 @@ class Transaction {
     global_transactions.remove(_t);
   }
 
-  static Transaction? searchTrans(String id){
+  static Transaction? searchTrans(String id) {
     for (Transaction? _t in global_transactions) {
       if (_t!.trans_id == id) {
         return _t;
@@ -65,22 +65,24 @@ class Summary {
     global_summaries.add(this);
   }
 
-  Summary.createToday(){
+  Summary.createToday() {
     sum_date = dateFormat.format(DateTime.now());
     global_summaries.add(this);
   }
-  
-  static String getDateToday(){return dateFormat.format(DateTime.now());}
 
-  static bool summaryExists(String date){
+  static String getDateToday() {
+    return dateFormat.format(DateTime.now());
+  }
+
+  static bool summaryExists(String date) {
     Summary? _s = searchSummary(date);
-    if (_s == null){
+    if (_s == null) {
       return false;
     }
     return true;
   }
 
-  static Summary? searchSummary(String date){
+  static Summary? searchSummary(String date) {
     for (Summary? s in global_summaries) {
       if (s!.sum_date == date) {
         return s;
@@ -100,7 +102,8 @@ class Summary {
   }
 
   void addTransaction(Transaction transaction) {
-    if (transaction != null && transaction.trans_datetime.startsWith(sum_date)) {
+    if (transaction != null &&
+        transaction.trans_datetime.startsWith(sum_date)) {
       sum_transactions.add(transaction);
       sum_gross_profit += transaction.trans_price;
       sum_net_profit = sum_gross_profit - sum_expenses;
@@ -127,11 +130,7 @@ ProTable<Summary?> summary_table = ProTable<Summary?>(
   enableSearch: false,
   rowKey: (s) => s!.sum_date,
   columns: [
-    ProColumn(
-      id: 'sum_date',
-      title: 'Date',
-      value: (s) => s!.sum_date
-    ),
+    ProColumn(id: 'sum_date', title: 'Date', value: (s) => s!.sum_date),
     ProColumn(
       id: 'sum_gross_profit',
       title: 'Gross Profit',
@@ -148,32 +147,29 @@ ProTable<Summary?> summary_table = ProTable<Summary?>(
       value: (s) => s!.sum_net_profit?.toStringAsFixed(2),
     ),
   ],
-  rows: Summary.global_summaries
+  rows: Summary.global_summaries,
 );
 
 ProTable<Transaction?> transaction_table() {
   return ProTable<Transaction?>(
-  enableSearch: false,
-  rowKey: (t) => t!.trans_id,
-  columns: [
-    ProColumn(
-      id: 'date_time',
-      title: 'Date and Time',
-      value: (t) => t!.trans_datetime,
-    ),
-    ProColumn(
-      id: 'id',
-      title: 'ID',
-      value: (t) => t!.trans_id,
-    ),
-    ProColumn(
-      id: 'total_price',
-      title: 'Total Price',
-      value: (t) => t!.trans_price,
-      cellBuilder: (_, t, _) => Text('\$${t!.trans_price.toStringAsFixed(2)}'),
-    ),
-  ],
-  rows: Transaction.global_transactions
+    enableSearch: false,
+    rowKey: (t) => t!.trans_id,
+    columns: [
+      ProColumn(
+        id: 'date_time',
+        title: 'Date and Time',
+        value: (t) => t!.trans_datetime,
+      ),
+      ProColumn(id: 'id', title: 'ID', value: (t) => t!.trans_id),
+      ProColumn(
+        id: 'total_price',
+        title: 'Total Price',
+        value: (t) => t!.trans_price,
+        cellBuilder: (_, t, _) =>
+            Text('\$${t!.trans_price.toStringAsFixed(2)}'),
+      ),
+    ],
+    rows: Transaction.global_transactions,
   );
 }
 

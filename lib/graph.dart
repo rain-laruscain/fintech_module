@@ -1,11 +1,11 @@
-
 import 'package:fintech_module/transactions.dart';
 import 'package:flutter/material.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
 
 Widget buildchart({required List<ProfitPoint> chartdata}) {
   return SfCartesianChart(
-    primaryXAxis: DateTimeAxis(),
+    primaryXAxis: DateTimeAxis(
+    ),
     primaryYAxis: NumericAxis(),
     legend: Legend(isVisible: true),
     series: <LineSeries<ProfitPoint, DateTime>>[
