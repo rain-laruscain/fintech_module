@@ -1,77 +1,17 @@
 import 'package:flutter/material.dart';
+
+import 'editor.dart';
 import 'transactions.dart';
 
 Summary? sum_today;
-void main() {  
+void main() {
   String date_today = Summary.getDateToday();
   // checks if incomplete summary for today currently exists
-  sum_today = (Summary.summaryExists(date_today)) ? Summary.searchSummary(date_today): Summary.createToday();
+  sum_today = (Summary.summaryExists(date_today))
+      ? Summary.searchSummary(date_today)
+      : Summary.createToday();
 
-  runApp(
-    MaterialApp(
-    routes: {
-      '/': (context) => const HomePage(),
-      '/details': (context) => const SecondPage(),
-    }
-    )
-  );
-}
-
-void addEntry() {
-  priceCheck();
-  if (num_validated) {
-  Transaction _t = Transaction.create(price);
-  sum_today!.addTransaction(_t);
-  }
-}
-
-void editEntry() {
-  id=_getText1.text;
-  priceCheck();
-  if (num_validated) {
-  Transaction.editTrans(id, price);
-  // update transaction object in current summary object
-  sum_today!.recalculate();
-  }
-  // end update
-  if (!Transaction.trans_complete) {
-    error = 'ID not found.';
-    }
-  else {
-    error = 'Updated!';
-  }
-}
-
-void editExpenses() {
-  priceCheck();
-if (num_validated) {
-   //Summary.setExpense(price);
-  }
-}
-
-void deleteEntry() {
-  id=_getText1.text;
-  Transaction.deleteTrans(id);
-  sum_today!.deleteTransaction(id);
-    if (!Transaction.trans_complete) {
-    error = 'ID not found.';
-    }
-  else {
-    error = 'Deleted!';
-  }
-}
-
-void priceCheck() {
-  num_validated = false;
-  try { 
-    price = double.parse(_getText3.text.toString());
-  }
-  catch(e) {
-    error = 'This is not a price tag.';
-    return;
-  }
-    num_validated = true;
-    error = '';
+  runApp(MaterialApp(routes: {'/': (context) => const HomePage()}));
 }
 
 class HomePage extends StatefulWidget {
@@ -81,22 +21,17 @@ class HomePage extends StatefulWidget {
   State<HomePage> createState() => _HomePageState();
 }
 
-double? windowWidth = 900;
-double? windowHeight = 600;
-bool display_transactions = true;
-bool num_validated = false;
-String error = '';
-String id = '';
-double price = 0;
-final _getText1 = TextEditingController();
-final _getText3 = TextEditingController();
+double? windowWidth = 1200;
+double? windowHeight = 800;
 
 class _HomePageState extends State<HomePage> {
+  bool _displayTransactions = true;
+  int _tableRevision = 0;
 
-  void errorSet() {
-  setState(() {
-   error = error;
-  });
+  void _dataChanged() {
+    setState(() {
+      _tableRevision++;
+    });
   }
 
   @override
@@ -105,9 +40,9 @@ class _HomePageState extends State<HomePage> {
       appBar: AppBar(
         title: const Text('Home Screen', style: TextStyle(fontSize: 10)),
         toolbarHeight: 15,
-        ),
+      ),
       body: DecoratedBox(
-        decoration:BoxDecoration(
+        decoration: BoxDecoration(
           image: DecorationImage(
             image: AssetImage('web/images/fihh.jpg'),
             fit: BoxFit.fill,
@@ -115,21 +50,20 @@ class _HomePageState extends State<HomePage> {
         ),
         child: Center(
           child: Container(
-              height: windowHeight, width: windowWidth,
-              decoration: BoxDecoration(
-              color: Colors.white, 
-              border: Border.all(width: 2, color: Colors.black)
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-              children: [  
-
+            height: windowHeight,
+            width: windowWidth,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              border: Border.all(width: 2, color: Colors.black),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
                 //left part
                 Container(
-                  height: windowHeight! * 0.8, width: windowWidth! * 0.5,
-                  decoration: BoxDecoration(
-                  color: Colors.white, 
-                  ),
+                  height: windowHeight! * 0.8,
+                  width: windowWidth! * 0.5,
+                  decoration: BoxDecoration(color: Colors.white),
                   child: Column(
                     children: [
                       // graph
@@ -141,151 +75,99 @@ class _HomePageState extends State<HomePage> {
                       Container(
                         margin: EdgeInsetsGeometry.all(3),
                         child: Row(
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        children: [
-                          Transform.scale(
-                          scale: 0.6,
-                          child: Switch(
-                            value: display_transactions,
-                            onChanged: (bool value) {
-                              setState(() {
-                                display_transactions = value;
-                              });
-                            },
-                          )
-                          ),
-                          Container(
-                            margin: EdgeInsets.only(left: 10),
-                            child: Text(display_transactions ? 'Transactions Table' : 'Summary Table',
-                              style: TextStyle(fontSize: 15)
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            Transform.scale(
+                              scale: 0.6,
+                              child: Switch(
+                                value: _displayTransactions,
+                                onChanged: (bool value) {
+                                  setState(() {
+                                    _displayTransactions = value;
+                                  });
+                                },
+                              ),
                             ),
-                          ),
-                          
-                        ])
+                            Container(
+                              margin: EdgeInsets.only(left: 10),
+                              child: Text(
+                                _displayTransactions
+                                    ? 'Transactions Table'
+                                    : 'Summary Table',
+                                style: TextStyle(fontSize: 15),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                       SizedBox(
-                        height: windowHeight! * 0.37,
+                        height: windowHeight! * 0.4,
                         width: windowWidth! * 0.5,
-                        child: display_transactions ? transaction_table() : summary_table,
+                        child: _displayTransactions ? transaction_table() : summary_table()
                       ),
                     ],
                   ),
                 ),
-
+                SizedBox(width: (windowWidth! * 0.05)),
                 //right part
-                Container(
-                  height: windowHeight! * 0.81, width: windowWidth! * 0.3,
-                  decoration: BoxDecoration(
-                  color: Colors.white, 
-                  border: Border.all(width: 2, color: Colors.black)
-                  ),
-                  child: Padding(
-                    padding: EdgeInsetsGeometry.all(15),
-                    child: Column(
-                    mainAxisAlignment: .spaceEvenly,
-                    crossAxisAlignment: .center,
-                    children: [
-
-                    Text('Insert Price:', style: TextStyle(color: Colors.black),),
-                    SizedBox(
-                      width: 120,
-                      height: 60,
-                      child: TextField(
-                      controller: _getText3,
-                      decoration: InputDecoration(
-                        border: OutlineInputBorder(),
-                      ),
-                      maxLength: 8
-                    )),
-
-                    Row(
-                      mainAxisAlignment: .spaceEvenly,
-                      children: [
-                      ElevatedButton(
-                        onPressed:(){
-                          addEntry();
-                          errorSet();
-                        }, child: const Text('Add Entry')
-                      ),
-                      ElevatedButton(
-                        onPressed:(){
-                          //editExpenses();
-                          errorSet();
-                        }, child: const Text('Edit Expenses')
-                      ),
-                    ],
-                    ),
-
-                    Text('Insert ID:',style: TextStyle(color: Colors.black),),
-                    SizedBox(
-                      width: 90,
-                      height: 60,
-                      child: TextField(
-                      controller: _getText1,
-                      decoration: InputDecoration(
-                        border: OutlineInputBorder(),
-                      ),
-                      maxLength: 4
-                    )),
-
-                    Row(
-                      mainAxisAlignment: .spaceEvenly,
-                      children: [
-                      ElevatedButton(
-                        onPressed:(){
-                          editEntry();
-                          errorSet();
-                        }, child: const Text('Edit Entry')
-                      ),
-                      ElevatedButton(
-                        onPressed:(){
-                          deleteEntry();
-                          errorSet();
-                        }, child: const Text('Delete Entry')
-                      ),
-
-                    ],
-                    ),
-
-                    Text('$error',style: TextStyle(color: Colors.red),),
-
-                    ElevatedButton(
-                      onPressed:(){
-                        Navigator.pushNamed(
-                          context, '/details'
-                        );
-                      }, child: const Text('Calculate Net Profit')
-                    ), 
-                  ],
-                  )
-                  )
-                )
-                ]  
-              ),
+                RightMenu(
+                  height: windowHeight! * 0.81,
+                  width: windowWidth! * 0.3,
+                  showTransactionEditor: _displayTransactions,
+                  onDataChanged: _dataChanged,
+                  summary: sum_today!,
+                ),
+              ],
+            ),
+          ),
         ),
-        
-       ),
       ),
     );
   }
 }
 
+class RightMenu extends StatelessWidget {
+  const RightMenu({
+    super.key,
+    required this.height,
+    required this.width,
+    required this.showTransactionEditor,
+    required this.onDataChanged,
+    required this.summary,
+  });
 
-class SecondPage extends StatelessWidget {
-  const SecondPage({super.key});
+  final double height;
+  final double width;
+  final VoidCallback onDataChanged;
+  final Summary summary;
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Results'),
+    return Container(
+      height: height,
+      width: width,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border.all(width: 2, color: Colors.black),
       ),
-      body: Center(
-        child: ElevatedButton(
-          onPressed: () {
-            Navigator.pop(context);
-          }, child: const Text('Go Back'))
+      child: Padding(
+        padding: EdgeInsetsGeometry.all(15),
+        child: Column(
+          children: [
+            Expanded(
+              child: showTransactionEditor
+                  ? TransactionEditor(
+                      summary: summary,
+                      onDataChanged: onDataChanged,
+                    )
+                  : SummaryEditor(
+                      summary: summary,
+                      onDataChanged: onDataChanged,
+                    ),
+            ),
+          ],
+        ),
       ),
     );
   }
 }
-

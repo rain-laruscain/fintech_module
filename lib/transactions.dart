@@ -123,33 +123,36 @@ class Summary {
   }
 }
 
-ProTable<Summary?> summary_table = ProTable<Summary?>(
-  enableSearch: false,
-  rowKey: (s) => s!.sum_date,
-  columns: [
-    ProColumn(
-      id: 'sum_date',
-      title: 'Date',
-      value: (s) => s!.sum_date
-    ),
-    ProColumn(
-      id: 'sum_gross_profit',
-      title: 'Gross Profit',
-      value: (s) => s!.sum_gross_profit?.toStringAsFixed(2),
-    ),
-    ProColumn(
-      id: 'sum_expenses',
-      title: 'Expenses',
-      value: (s) => s!.sum_expenses?.toStringAsFixed(2),
-    ),
-    ProColumn(
-      id: 'sum_net_profit',
-      title: 'Net Profit',
-      value: (s) => s!.sum_net_profit?.toStringAsFixed(2),
-    ),
-  ],
-  rows: Summary.global_summaries
-);
+ProTable<Summary?> summary_table(){
+  return ProTable<Summary?>(
+    enableSearch: false,
+    rowKey: (s) => s!.sum_date,
+    columns: [
+      ProColumn(
+        id: 'sum_date',
+        title: 'Date',
+        value: (s) => s!.sum_date
+      ),
+      ProColumn(
+        id: 'sum_gross_profit',
+        title: 'Gross Profit',
+        value: (s) => s!.sum_gross_profit?.toStringAsFixed(2),
+      ),
+      ProColumn(
+        id: 'sum_expenses',
+        title: 'Expenses',
+        value: (s) => s!.sum_expenses?.toStringAsFixed(2),
+      ),
+      ProColumn(
+        id: 'sum_net_profit',
+        title: 'Net Profit',
+        value: (s) => s!.sum_net_profit?.toStringAsFixed(2),
+      ),
+    ],
+    rows: Summary.global_summaries
+  );
+} 
+  
 
 ProTable<Transaction?> transaction_table() {
   return ProTable<Transaction?>(
