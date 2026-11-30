@@ -36,6 +36,7 @@ class _TransactionEditorState extends State<TransactionEditor> {
       final transaction = Transaction.createNow(_price);
       widget.summary.addTransaction(transaction);
       widget.onDataChanged();
+      _error = '';
     }
   }
 
@@ -48,7 +49,7 @@ class _TransactionEditorState extends State<TransactionEditor> {
       widget.onDataChanged();
     }
     if (!Transaction.trans_complete) {
-      _error = 'ID not found.';
+      _error = 'ID Not Found!';
     } else {
       _error = 'Updated!';
     }
@@ -60,7 +61,7 @@ class _TransactionEditorState extends State<TransactionEditor> {
     widget.summary.deleteTransaction(_id);
     widget.onDataChanged();
     if (!Transaction.trans_complete) {
-      _error = 'ID not found.';
+      _error = 'ID Not Found!';
     } else {
       _error = 'Deleted!';
     }
@@ -75,7 +76,6 @@ class _TransactionEditorState extends State<TransactionEditor> {
       return;
     }
     _numValidated = true;
-    _error = '';
   }
 
   @override
@@ -168,7 +168,7 @@ class _SummaryEditorState extends State<SummaryEditor> {
 
     widget.summary.setExpense(expense);
     setState(() {
-      _error = 'Updated!';
+      _error = "Updated!";
     });
     widget.onDataChanged();
   }
