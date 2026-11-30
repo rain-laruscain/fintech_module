@@ -142,8 +142,9 @@ debugPrint('Chart dates: ${chartData.map((point) => point.date).toSet()}');
                       SizedBox(
                         width: windowWidth! * 0.5,
                         height: windowHeight! * 0.3,
-                        child: buildchart(chartdata: // chartData
+                        child: buildchart(chartdata: chartData
                         // Fake ProfitPoint to test
+                        /*
                           [
                             ProfitPoint(date: DateTime(2017, 5, 10), grossProfit: 15, netProfit: 7),
                             ProfitPoint(date: DateTime(2017, 5, 11), grossProfit: 13, netProfit: 8),
@@ -153,6 +154,7 @@ debugPrint('Chart dates: ${chartData.map((point) => point.date).toSet()}');
                             ProfitPoint(date: DateTime(2017, 5, 15), grossProfit: 19, netProfit: 16),
                             ProfitPoint(date: DateTime(2017, 5, 16), grossProfit: 25, netProfit: 13),
                           ]
+                        */
                         )),
                       // table and graph options
                       Container(
