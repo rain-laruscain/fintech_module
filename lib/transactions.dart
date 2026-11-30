@@ -65,6 +65,7 @@ class Transaction {
     Transaction? _t = searchTrans(id);
     if (_t != null) {
       _t.trans_price = price;
+      FirestoreService.saveTransaction(_t.toMap(), id);
       trans_complete = true;
     }
     else { trans_complete = false; }
@@ -74,6 +75,7 @@ class Transaction {
     Transaction? _t = searchTrans(id);
     if (_t != null) {
       global_transactions.remove(_t);
+      FirestoreService.deleteTransaction(id);
       trans_complete = true;
     }
     else { trans_complete = false; }
@@ -87,8 +89,6 @@ class Transaction {
     }
     return null;
   }
-
-  
 }
 
 class Summary {
@@ -104,14 +104,12 @@ class Summary {
 
   Summary.create(DateTime date) {
     sum_date = dateFormat.format(date);
-
     for (Transaction? t in Transaction.global_transactions) {
       // Since both formats start with 'MM/dd/yyyy', startsWith(sum_date) matches directly
       if (t!.trans_datetime.startsWith(sum_date)) {
         addTransaction(t);
       }
     }
-
     global_summaries.add(this);
   }
 
@@ -119,6 +117,13 @@ class Summary {
     DateTime now = DateTime.now();
     sum_date = dateFormat.format(now);
     documentID = docIDFormat.format(now);
+
+    for (Transaction? t in Transaction.global_transactions) {
+      if (t!.trans_datetime.startsWith(sum_date)) {
+        addTransaction(t);
+      }
+    }
+
     global_summaries.add(this);
   }
   

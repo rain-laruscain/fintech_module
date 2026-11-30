@@ -8,18 +8,21 @@ import 'graph.dart';
 
 Summary? sum_today;
 void main() async {
-  String date_today = Summary.getDateToday();
-  // checks if incomplete summary for today currently exists
-  sum_today = (Summary.summaryExists(date_today))
-      ? Summary.searchSummary(date_today)
-      : Summary.createToday();
-
+  // connect to firebase
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
+  // load all existing entries into global transactions
   await FirestoreService.loadAllTransactions();
+
+  // checks if incomplete summary for today currently exists
+  String date_today = Summary.getDateToday();
+  sum_today = (Summary.summaryExists(date_today))
+      ? Summary.searchSummary(date_today)
+      : Summary.createToday();
+
   runApp(MaterialApp(routes: {'/': (context) => const HomePage()}));
 }
 

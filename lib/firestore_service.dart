@@ -4,21 +4,25 @@ import 'transactions.dart';
 class FirestoreService {
   static FirebaseFirestore db = FirebaseFirestore.instance;
 
-  // Example method to add data
-  static Future<void> addData(String collection, Map<String, dynamic> data, ) async {
-    await db.collection(collection).add(data);
-  }
-
   // Example method to get data
   static Stream<QuerySnapshot> getData(String collection) {
     return db.collection(collection).snapshots();
   }
 
-  static Future<void> saveTransaction(Map<String, dynamic> data, String docId) async {
-    await db.collection('transactions').doc(docId).set(data);
+  // deletes entries
+  static Future<void> deleteTransaction(String docId) async {
+    await db.collection("transactions").doc(docId).delete().then(
+      (doc) => print("Document deleted"),
+      onError: (e) => print("Error updating document $e"),
+    );
   }
 
-  // to be run at main to sync with global tranasactions    
+  // adds and edits new entries
+  static Future<void> saveTransaction(Map<String, dynamic> data, String docId) async {
+    await db.collection("transactions").doc(docId).set(data);
+  }
+
+  // reads online transactions, to be run once at main to sync with global tranasactions    
   static Future<void> loadAllTransactions() async {
       try {
       final querySnapshot = await db.collection("transactions").get();
