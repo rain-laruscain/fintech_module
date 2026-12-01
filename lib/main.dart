@@ -14,8 +14,8 @@ void main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
-  // load all existing entries into global transactions
-  await FirestoreService.loadAllTransactions();
+  // load all existing entries from summaries into global transactions
+  await FirestoreService.loadAllTransAndSums();
 
   // checks if incomplete summary for today currently exists
   String date_today = Summary.getDateToday();
@@ -34,7 +34,7 @@ class HomePage extends StatefulWidget {
 }
 
 double? windowWidth = 1200;
-double? windowHeight = 720;
+double? windowHeight = 800;
 
 class _HomePageState extends State<HomePage> {
   bool _displayTransactions = true;

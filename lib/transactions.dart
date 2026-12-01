@@ -52,7 +52,6 @@ class Transaction {
     global_transactions.add(this);
   }
 
-
   Map<String, dynamic> toMap() {
     return {
       'trans_id': trans_id,
@@ -93,14 +92,15 @@ class Transaction {
 
 class Summary {
   static final DateFormat dateFormat = DateFormat('MM/dd/yyyy');
-  static final DateFormat docIDFormat = DateFormat('MM-dd-yyyy');
+  static final DateFormat docIDFormat = DateFormat('MMddyyyy');
   static List<Summary?> global_summaries = [];
   List<Transaction?> sum_transactions = [];
   String sum_date = '';
-  String documentID = '';
+  String sum_documentID = '';
   double sum_gross_profit = 0.0;
   double sum_expenses = 0.0;
   double sum_net_profit = 0.0;
+  static bool trans_complete = false;
 
   Summary.create(DateTime date) {
     sum_date = dateFormat.format(date);
@@ -116,15 +116,27 @@ class Summary {
   Summary.createToday(){
     DateTime now = DateTime.now();
     sum_date = dateFormat.format(now);
-    documentID = docIDFormat.format(now);
+    sum_documentID = docIDFormat.format(now);
 
     for (Transaction? t in Transaction.global_transactions) {
       if (t!.trans_datetime.startsWith(sum_date)) {
         addTransaction(t);
       }
     }
-
     global_summaries.add(this);
+  }
+
+  Summary.createEntryFromMap(Map<String, dynamic> data, documentID) {
+    sum_date = data['sum_date']?.toString() ?? '';
+    sum_gross_profit = (data['sum_gross_profit'] as num?)?.toDouble() ?? 0.0;
+    sum_expenses = (data['sum_expenses'] as num?)?.toDouble() ?? 0.0;
+    sum_net_profit = (data['sum_net_profit'] as num?)?.toDouble() ?? 0.0;
+    sum_documentID = sum_date.replaceAll(RegExp(r'/'), '').trim();
+
+    final rawList = data['sum_transactions'] as List<dynamic>? ?? [];
+    sum_transactions = rawList.whereType().map((item) => Transaction.createEntryFromMap(item)).toList();
+    global_summaries.add(this);
+    recalculate();
   }
   
   Map<String, dynamic> toMap() {
@@ -141,6 +153,7 @@ class Summary {
   }
 
   static String getDateToday(){return dateFormat.format(DateTime.now());}
+  static String getDocumentIDToday(){return docIDFormat.format(DateTime.now());}
 
   static bool summaryExists(String date){
     Summary? _s = searchSummary(date);
@@ -175,6 +188,7 @@ class Summary {
       sum_gross_profit += transaction.trans_price;
       sum_net_profit = sum_gross_profit - sum_expenses;
       recalculate();
+      FirestoreService.saveSummary(this.toMap(), sum_documentID);
     }
   }
 
@@ -183,13 +197,35 @@ class Summary {
       if (t!.trans_id == id) {
         sum_transactions.remove(t);
         recalculate();
+        FirestoreService.saveSummary(this.toMap(), sum_documentID);
       }
     }
   }
+  
+  static void editTransAndSyncSummary(String trans_id, double price) {
+    Transaction? _t = Transaction.searchTrans(trans_id);
+    if (_t != null) {
+      _t.trans_price = price;
+      FirestoreService.saveTransaction(_t.toMap(), trans_id);
 
-  void setExpense(double expense) {
-    sum_expenses = expense;
-    sum_net_profit = sum_gross_profit - sum_expenses;
+    // find specific summary it matches to update
+    String transDate = _t.trans_datetime.substring(0, 10);
+    Summary? targetSummary = Summary.searchSummary(transDate);
+    if (targetSummary != null) {
+      targetSummary.recalculate();
+      FirestoreService.saveSummary(targetSummary.toMap(), targetSummary.sum_documentID,);
+    }
+      trans_complete = true;
+    }
+    else { trans_complete = false; }
+  }
+
+
+  void updateExpenses(double expenses) {
+    sum_expenses = expenses;
+    recalculate();
+    FirestoreService.editExpense(sum_date, sum_expenses, sum_net_profit);
+    FirestoreService.saveSummary(this.toMap(), sum_documentID);
   }
 }
 

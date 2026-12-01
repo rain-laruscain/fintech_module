@@ -44,10 +44,8 @@ class _TransactionEditorState extends State<TransactionEditor> {
     _id = _getText1.text;
     _priceCheck();
     if (_numValidated) {
-      Transaction.editTrans(_id, _price);
-      widget.summary.recalculate();
+      Summary.editTransAndSyncSummary(_id, _price);
       widget.onDataChanged();
-
       if (!Transaction.trans_complete) {
         _error = 'ID Not Found!';
       } else {
@@ -169,8 +167,7 @@ class _SummaryEditorState extends State<SummaryEditor> {
       });
       return;
     }
-
-    widget.summary.setExpense(expense);
+    widget.summary.updateExpenses(expense);
     setState(() {
       _error = "Updated!";
     });

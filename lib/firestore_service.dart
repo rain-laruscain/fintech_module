@@ -4,11 +4,6 @@ import 'transactions.dart';
 class FirestoreService {
   static FirebaseFirestore db = FirebaseFirestore.instance;
 
-  // Example method to get data
-  static Stream<QuerySnapshot> getData(String collection) {
-    return db.collection(collection).snapshots();
-  }
-
   // deletes entries
   static Future<void> deleteTransaction(String docId) async {
     await db.collection("transactions").doc(docId).delete().then(
@@ -22,15 +17,32 @@ class FirestoreService {
     await db.collection("transactions").doc(docId).set(data);
   }
 
+  static Future<void> saveSummary(Map<String, dynamic> data, String docId) async {
+    await db.collection("summaries").doc(docId).set(data);
+  }
+
+  static Future<void> editExpense(String docId, double expense, double netProfit) async {
+    try {
+      await db.collection("summaries").doc(docId).set({
+        "sum_expenses": expense,
+        "sum_net_profit": netProfit,
+      }, SetOptions(merge: true));
+      print("Summary successfully updated!");
+    } catch (e) {
+      print("Error updating document: $e");
+    }
+  }
+
   // reads online transactions, to be run once at main to sync with global tranasactions    
-  static Future<void> loadAllTransactions() async {
+  static Future<void> loadAllTransAndSums() async {
       try {
-      final querySnapshot = await db.collection("transactions").get();
+      final querySnapshot = await db.collection("summaries").get();
+      Summary.global_summaries.clear(); // Prevents duplicates on hot restart
       Transaction.global_transactions.clear(); // Prevents duplicates on hot restart
 
       for (var docSnapshot in querySnapshot.docs) {
-        Transaction.createEntryFromMap(docSnapshot.data());
-        Transaction.global_trans_id = Transaction.global_trans_id + 1;  
+        Summary.createEntryFromMap(docSnapshot.data(), docSnapshot.id);
+        Transaction.global_trans_id = Transaction.global_trans_id + 5;  
       }
       print("Loaded ${Transaction.global_transactions.length} transactions.");
     } catch (e) {
@@ -38,15 +50,14 @@ class FirestoreService {
     }
   }
 
-  void testConnection() async {
-    try {
-      await FirebaseFirestore.instance.collection('test').add({
-        'timestamp': FieldValue.serverTimestamp(),
-      });
-      print('Firebase connection successful');
-    } catch (e) {
-      print('Firebase connection failed: $e');
-    }
+  static Future<void> loadSummaryToday(String docIDtoday) async {
+    final docRef = await db.collection("summaries").doc(docIDtoday);
+    docRef.get().then(
+    (DocumentSnapshot docSnapshot) {
+      final data = docSnapshot.data() as Map<String, dynamic>;
+      Summary.createEntryFromMap(data, docIDtoday);
+    },
+    onError: (e) => print("Error getting document: $e"),
+    );
   }
-  
 }
