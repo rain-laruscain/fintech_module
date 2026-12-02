@@ -152,6 +152,8 @@ class SummaryEditor extends StatefulWidget {
 class _SummaryEditorState extends State<SummaryEditor> {
   final _expenseController = TextEditingController();
   String _error = '';
+  String _r_status = "Click the button to analyze your sales!";
+  double _r = 0.00;
 
   @override
   void dispose() {
@@ -171,6 +173,21 @@ class _SummaryEditorState extends State<SummaryEditor> {
     setState(() {
       _error = "Updated!";
     });
+    widget.onDataChanged();
+  }
+
+  void _analyze(){
+    _r = Summary.calcR();
+    if (_r.isNaN || _r < -1 || _r > 1) {
+      _r_status = "r value is invalid.";
+    } else if (_r > 0.25) {
+      _r_status = "Given the transaction volume trend (r = "+(_r.toStringAsFixed(2))+"), your sales activity is continuously increasing.";
+    } else if (_r >= -0.25) {
+      _r_status = "Given the transaction volume trend (r = "+(_r.toStringAsFixed(2))+"), your sales activity is currently stagnating.";
+    } else {
+      _r_status = "Given the transaction volume trend (r = "+(_r.toStringAsFixed(2))+"), your sales activity is continuously declining.";
+    }
+    print(_r_status);
     widget.onDataChanged();
   }
 
@@ -195,6 +212,11 @@ class _SummaryEditorState extends State<SummaryEditor> {
           child: const Text('Edit Expenses'),
         ),
         Text(_error, style: TextStyle(color: Colors.red)),
+        Text(_r_status, style: TextStyle(color: Colors.black)),
+        ElevatedButton(
+          onPressed: _analyze,
+          child: const Text('Analyze'),
+        ),
       ],
     );
   }
