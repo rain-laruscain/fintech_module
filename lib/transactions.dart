@@ -229,8 +229,9 @@ class Summary {
   }
 }
 
-ProTable<Summary?> summary_table(){
+ProTable<Summary?> summary_table({Key? key}) {
   return ProTable<Summary?>(
+    key: key,
     enableSearch: false,
     rowKey: (s) => s!.sum_date,
     columns: [
@@ -260,8 +261,9 @@ ProTable<Summary?> summary_table(){
 } 
   
 
-ProTable<Transaction?> transaction_table() {
+ProTable<Transaction?> transaction_table({Key? key}) {
   return ProTable<Transaction?>(
+  key: key,
   enableSearch: false,
   rowKey: (t) => t!.trans_id,
   columns: [

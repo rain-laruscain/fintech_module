@@ -38,11 +38,11 @@ double? windowHeight = 800;
 
 class _HomePageState extends State<HomePage> {
   bool _displayTransactions = true;
-  int _tableRevision = 0;
+  int _update = 0;
 
   void _dataChanged() {
     setState(() {
-      _tableRevision++;
+      _update++;
     });
   }
 
@@ -59,11 +59,11 @@ class _HomePageState extends State<HomePage> {
     .toList()
   ..sort((a, b) => a.date.compareTo(b.date));
 
-debugPrint(
-  'Chart dates: ${chartData.map((point) => point.date.toIso8601String()).join(', ')}',
-);
-debugPrint('Summary count: ${Summary.global_summaries.length}');
-debugPrint('Chart dates: ${chartData.map((point) => point.date).toSet()}');
+  debugPrint(
+    'Chart dates: ${chartData.map((point) => point.date.toIso8601String()).join(', ')}',
+  );
+  debugPrint('Summary count: ${Summary.global_summaries.length}');
+  debugPrint('Chart dates: ${chartData.map((point) => point.date).toSet()}');
 
     return Scaffold(
       appBar: AppBar(
@@ -100,18 +100,6 @@ debugPrint('Chart dates: ${chartData.map((point) => point.date).toSet()}');
                         width: windowWidth! * 0.5,
                         height: windowHeight! * 0.3,
                         child: buildchart(chartdata: chartData
-                        // Fake ProfitPoint to test
-                        /*
-                          [
-                            ProfitPoint(date: DateTime(2017, 5, 10), grossProfit: 15, netProfit: 7),
-                            ProfitPoint(date: DateTime(2017, 5, 11), grossProfit: 13, netProfit: 8),
-                            ProfitPoint(date: DateTime(2017, 5, 12), grossProfit: 11, netProfit: 9),
-                            ProfitPoint(date: DateTime(2017, 5, 13), grossProfit: 17, netProfit: 10),
-                            ProfitPoint(date: DateTime(2017, 5, 14), grossProfit: 14, netProfit: 12),
-                            ProfitPoint(date: DateTime(2017, 5, 15), grossProfit: 19, netProfit: 16),
-                            ProfitPoint(date: DateTime(2017, 5, 16), grossProfit: 25, netProfit: 13),
-                          ]
-                        */
                         )),
                       // table and graph options
                       Container(
@@ -145,7 +133,7 @@ debugPrint('Chart dates: ${chartData.map((point) => point.date).toSet()}');
                       SizedBox(
                         height: windowHeight! * 0.4,
                         width: windowWidth! * 0.5,
-                        child: _displayTransactions ? transaction_table() : summary_table()
+                        child: _displayTransactions ? transaction_table(key: ValueKey(_update)) : summary_table(key: ValueKey(_update)),
                       ),
                     ],
                   ),
