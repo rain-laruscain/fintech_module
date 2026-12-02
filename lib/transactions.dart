@@ -4,14 +4,22 @@ import 'package:flutter_pro_table/flutter_pro_table.dart';
 import 'package:intl/intl.dart';
 
 class ProfitPoint {
-  final DateTime date;
-  final double grossProfit;
-  final double netProfit;
+  final DateTime datetime;
+  final double dataPoint;
 
-  ProfitPoint({
-    required this.date,
-    required this.grossProfit,
-    required this.netProfit,
+  const ProfitPoint({
+    required this.datetime,
+    required this.dataPoint,
+  });
+}
+
+class ProfitSeries {
+  final String name;
+  final List<ProfitPoint> points;
+
+  const ProfitSeries({
+    required this.name,
+    required this.points,
   });
 }
 
@@ -183,7 +191,7 @@ class Summary {
   }
 
   void addTransaction(Transaction transaction) {
-    if (transaction != null && transaction.trans_datetime.startsWith(sum_date)) {
+    if (transaction.trans_datetime.startsWith(sum_date)) {
       sum_transactions.add(transaction);
       sum_gross_profit += transaction.trans_price;
       sum_net_profit = sum_gross_profit - sum_expenses;
