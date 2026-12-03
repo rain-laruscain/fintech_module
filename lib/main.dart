@@ -1,5 +1,7 @@
+import 'package:fintech_module/graphrange.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
+
 import 'firestore_service.dart';
 import 'firebase_options.dart';
 import 'editor.dart';
@@ -10,9 +12,7 @@ Summary? sum_today;
 void main() async {
   // connect to firebase
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   // load all existing entries from summaries into global transactions
   await FirestoreService.loadAllTransAndSums();
@@ -38,6 +38,9 @@ double? windowHeight = 800;
 
 class _HomePageState extends State<HomePage> {
   bool _displayTransactions = true;
+
+  Ranges _selectScope = Ranges.day;
+  int _tableRevision = 0;
   int _update = 0;
 
   void _dataChanged() {
@@ -48,23 +51,64 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
-    
-    final chartData = Summary.global_summaries
-    .whereType<Summary>()
-    .map((summary) => ProfitPoint(
-          date: Summary.dateFormat.parseStrict(summary.sum_date),
-          grossProfit: summary.sum_gross_profit,
-          netProfit: summary.sum_net_profit,
-        ))
-    .toList()
-  ..sort((a, b) => a.date.compareTo(b.date));
+    //Data functionality for the chart
+    final chartTransactionData =
+        Transaction.global_transactions
+            .whereType<Transaction>()
+            .map(
+              (transaction) => ProfitPoint(
+                datetime: Transaction.dateTimeFormat.parseStrict(
+                  transaction.trans_datetime,
+                ),
+                dataPoint: transaction.trans_price,
+              ),
+            )
+            .toList()
+          ..sort((a, b) => a.datetime.compareTo(b.datetime));
 
-  debugPrint(
-    'Chart dates: ${chartData.map((point) => point.date.toIso8601String()).join(', ')}',
-  );
-  debugPrint('Summary count: ${Summary.global_summaries.length}');
-  debugPrint('Chart dates: ${chartData.map((point) => point.date).toSet()}');
+    final dailySummaryData =
+        Summary.global_summaries
+            .whereType<Summary>()
+            .map(
+              (summary) => (
+                datetime: Summary.dateFormat.parseStrict(summary.sum_date),
+                grossProfit: summary.sum_gross_profit,
+                netProfit: summary.sum_net_profit,
+              ),
+            )
+            .toList()
+          ..sort((a, b) => a.datetime.compareTo(b.datetime));
 
+    final chartSeries = <ProfitSeries>[
+      if (_selectScope == Ranges.day || _selectScope == Ranges.three)
+        ProfitSeries(name: 'Sales', points: chartTransactionData),
+      if (_selectScope != Ranges.day)
+        ProfitSeries(
+          name: 'Gross Profit',
+          points: dailySummaryData
+              .map(
+                (summary) => ProfitPoint(
+                  datetime: summary.datetime,
+                  dataPoint: summary.grossProfit,
+                ),
+              )
+              .toList(),
+        ),
+      if (_selectScope != Ranges.day)
+        ProfitSeries(
+          name: 'Net Profit',
+          points: dailySummaryData
+              .map(
+                (summary) => ProfitPoint(
+                  datetime: summary.datetime,
+                  dataPoint: summary.netProfit,
+                ),
+              )
+              .toList(),
+        ),
+    ];
+
+    // Widget Result
     return Scaffold(
       appBar: AppBar(
         title: const Text('Home Screen', style: TextStyle(fontSize: 10)),
@@ -103,9 +147,8 @@ class _HomePageState extends State<HomePage> {
                         )),
                       // table and graph options
                       Container(
-                        margin: EdgeInsetsGeometry.all(3),
+                        margin: const EdgeInsets.all(3),
                         child: Row(
-                          mainAxisAlignment: MainAxisAlignment.start,
                           children: [
                             Transform.scale(
                               scale: 0.6,
@@ -118,13 +161,76 @@ class _HomePageState extends State<HomePage> {
                                 },
                               ),
                             ),
-                            Container(
-                              margin: EdgeInsets.only(left: 10),
-                              child: Text(
-                                _displayTransactions
-                                    ? 'Transactions Table'
-                                    : 'Summary Table',
-                                style: TextStyle(fontSize: 15),
+                            const SizedBox(width: 10),
+                            Text(
+                              _displayTransactions
+                                  ? 'Transactions Table'
+                                  : 'Summary Table',
+                              style: const TextStyle(fontSize: 15),
+                            ),
+                            Expanded(
+                              child: Align(
+                                alignment: Alignment.centerRight,
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerRight,
+                                  child: SegmentedButton<Ranges>(
+                                    showSelectedIcon: false,
+                                    style: ButtonStyle(
+                                      enableFeedback: false,
+                                      visualDensity: VisualDensity.compact,
+                                      padding:
+                                          const WidgetStatePropertyAll<
+                                            EdgeInsetsGeometry
+                                          >(
+                                            EdgeInsets.symmetric(horizontal: 8),
+                                          ),
+                                      backgroundColor:
+                                          WidgetStateProperty.resolveWith<
+                                            Color?
+                                          >(
+                                            (states) =>
+                                                states.contains(
+                                                  WidgetState.selected,
+                                                )
+                                                ? Colors.black12
+                                                : null,
+                                          ),
+                                    ),
+                                    segments: const [
+                                      ButtonSegment<Ranges>(
+                                        value: Ranges.day,
+                                        label: Text("Day"),
+                                      ),
+                                      ButtonSegment<Ranges>(
+                                        value: Ranges.three,
+                                        label: Text("3 Days"),
+                                      ),
+                                      ButtonSegment<Ranges>(
+                                        value: Ranges.week,
+                                        label: Text("Week"),
+                                      ),
+                                      ButtonSegment<Ranges>(
+                                        value: Ranges.month,
+                                        label: Text("Month"),
+                                      ),
+                                      ButtonSegment<Ranges>(
+                                        value: Ranges.year,
+                                        label: Text("Year"),
+                                      ),
+                                      ButtonSegment<Ranges>(
+                                        value: Ranges.all,
+                                        label: Text("All"),
+                                      ),
+                                    ],
+                                    selected: {_selectScope},
+                                    onSelectionChanged: (selection) {
+                                      setState(
+                                        () => _selectScope = selection.first,
+                                      );
+                                    },
+                                  ),
+                                ),
                               ),
                             ),
                           ],
@@ -133,7 +239,9 @@ class _HomePageState extends State<HomePage> {
                       SizedBox(
                         height: windowHeight! * 0.4,
                         width: windowWidth! * 0.5,
-                        child: _displayTransactions ? transaction_table(key: ValueKey(_update)) : summary_table(key: ValueKey(_update)),
+                        child: _displayTransactions
+                            ? transaction_table()
+                            : summary_table(),
                       ),
                     ],
                   ),

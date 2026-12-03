@@ -1,0 +1,1 @@
+enum Ranges { day, three, week, month, year, all}
