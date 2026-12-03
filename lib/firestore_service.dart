@@ -42,7 +42,6 @@ class FirestoreService {
 
       for (var docSnapshot in querySnapshot.docs) {
         Summary.createEntryFromMap(docSnapshot.data(), docSnapshot.id);
-        Transaction.global_trans_id = Transaction.global_trans_id + 5;  
       }
       print("Loaded ${Transaction.global_transactions.length} transactions.");
     } catch (e) {

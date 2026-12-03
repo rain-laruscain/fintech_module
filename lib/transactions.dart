@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'firestore_service.dart';
 import 'package:flutter_pro_table/flutter_pro_table.dart';
 import 'package:intl/intl.dart';
+import 'dart:math';
 
 class ProfitPoint {
   final DateTime datetime;
@@ -26,7 +27,6 @@ class ProfitSeries {
 class Transaction {
   static final DateFormat dateTimeFormat = DateFormat('MM/dd/yyyy - HH:mm:ss');
   static List<Transaction?> global_transactions = [];
-  static int global_trans_id = 0; 
   String trans_id = "";
   String trans_datetime = "";
   double trans_price = 0.0;
@@ -39,24 +39,18 @@ class Transaction {
   });
 
   Transaction.createNow(double price){
-    trans_id = (global_trans_id++).toString();
+    trans_id = generateID();
     trans_datetime = dateTimeFormat.format(DateTime.now());
     trans_price = price;
     global_transactions.add(this);
     FirestoreService.saveTransaction(this.toMap(), trans_id);
   }
-
-  Transaction.createPast(String date, String id, double price){
-    trans_id = id;
-    trans_datetime = date;
-    trans_price = price;
-    global_transactions.add(this);
-  }
-
+  
   Transaction.createEntryFromMap(Map<String, dynamic> data) {
     trans_id = data['trans_id']?.toString() ?? '';
     trans_datetime = data['trans_datetime']?.toString() ?? '';
     trans_price = (data['trans_price'] as num?)?.toDouble() ?? 0.0;
+    FirestoreService.saveTransaction(data, trans_id);
     global_transactions.add(this);
   }
 
@@ -96,7 +90,21 @@ class Transaction {
     }
     return null;
   }
+
+  static String generateID() {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    String id;
+    do {
+      id = String.fromCharCodes(
+          List.generate(4, (_) => chars.codeUnitAt(Random().nextInt(chars.length)),
+        ),
+      );
+    // reroll if its a duplicate
+    } while (searchTrans(id) != null);
+    return id;
+  }
 }
+
 
 class Summary {
   static final DateFormat dateFormat = DateFormat('MM/dd/yyyy');
@@ -228,6 +236,37 @@ class Summary {
     else { trans_complete = false; }
   }
 
+  static double calcR() {
+    final datedSummaries = <MapEntry<DateTime, Summary>>[];
+    for (final s in global_summaries) {
+      if (s == null) continue;
+      try {
+        final dt = dateFormat.parse(s.sum_date);
+        datedSummaries.add(MapEntry(dt, s));
+      } catch (e) {
+        print("can't parse dates!");
+      }
+    }
+    final n = datedSummaries.length;
+    if (n < 2) return 0.0;
+    datedSummaries.sort((a, b) => a.key.compareTo(b.key));
+    final baseDate = datedSummaries.first.key;
+    double sumX = 0.0, sumY = 0.0, sumXY = 0.0, sumX2 = 0.0, sumY2 = 0.0;
+    for (final entry in datedSummaries) {
+      final x = entry.key.difference(baseDate).inDays.toDouble();
+      final y = entry.value.sum_transactions.length.toDouble();
+      sumX += x;
+      sumY += y;
+      sumXY += x * y;
+      sumX2 += x * x;
+      sumY2 += y * y;
+    }
+    final numerator = (n * sumXY) - (sumX * sumY);
+    final denomX = (n * sumX2) - (sumX * sumX);
+    final denomY = (n * sumY2) - (sumY * sumY);
+    if (denomX <= 0 || denomY <= 0) return 0.0;
+    return (numerator / sqrt(denomX * denomY)).clamp(-1.0, 1.0);
+  }
 
   void updateExpenses(double expenses) {
     sum_expenses = expenses;
@@ -237,8 +276,9 @@ class Summary {
   }
 }
 
-ProTable<Summary?> summary_table(){
+ProTable<Summary?> summary_table({Key? key}) {
   return ProTable<Summary?>(
+    key: key,
     enableSearch: false,
     rowKey: (s) => s!.sum_date,
     columns: [
@@ -268,8 +308,9 @@ ProTable<Summary?> summary_table(){
 } 
   
 
-ProTable<Transaction?> transaction_table() {
+ProTable<Transaction?> transaction_table({Key? key}) {
   return ProTable<Transaction?>(
+  key: key,
   enableSearch: false,
   rowKey: (t) => t!.trans_id,
   columns: [

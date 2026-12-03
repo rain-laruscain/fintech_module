@@ -41,10 +41,11 @@ class _HomePageState extends State<HomePage> {
 
   Ranges _selectScope = Ranges.day;
   int _tableRevision = 0;
+  int _update = 0;
 
   void _dataChanged() {
     setState(() {
-      _tableRevision++;
+      _update++;
     });
   }
 
@@ -142,11 +143,8 @@ class _HomePageState extends State<HomePage> {
                       SizedBox(
                         width: windowWidth! * 0.5,
                         height: windowHeight! * 0.3,
-                        child: buildchart(
-                          chartSeries: chartSeries,
-                          range: _selectScope,
-                        ),
-                      ),
+                        child: buildchart(chartdata: chartData
+                        )),
                       // table and graph options
                       Container(
                         margin: const EdgeInsets.all(3),
