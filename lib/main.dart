@@ -143,8 +143,10 @@ class _HomePageState extends State<HomePage> {
                       SizedBox(
                         width: windowWidth! * 0.5,
                         height: windowHeight! * 0.3,
-                        child: buildchart(chartdata: chartData
-                        )),
+                        child: buildchart(
+                          chartSeries: chartSeries,
+                          range: _selectScope,
+                        ),),
                       // table and graph options
                       Container(
                         margin: const EdgeInsets.all(3),
